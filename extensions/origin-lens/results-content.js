@@ -14,6 +14,7 @@
     return node;
   };
   const enabled = () => ready && settings.enabled !== false && settings.listViewEnabled === true;
+  const partKey = part => C.cacheKey(part) + "\n" + part.sourceUrl;
   const styles = `
     :host{all:initial;display:block;color-scheme:light dark;font:12px/1.45 "Cascadia Mono",Consolas,monospace;color:var(--ol-ink,#181818);--ol-paper:#fff;--ol-ink:#181818;--ol-rule:#aaa;--ol-muted:#595959;--ol-link:#0057b8}
     :host([data-dark]){--ol-paper:#181818;--ol-ink:#eee;--ol-rule:#666;--ol-muted:#b5b5b5;--ol-link:#8acbff}
@@ -180,10 +181,17 @@
     for (let index = 0; index < work.length && current(); index++) {
       const entry = work[index], part = entry.part;
       if (!C.componentTypeEnabled(part.componentType, settings)) continue;
-      const partCurrent = () => current() && entry.views.some(view => {
+      const hasCurrentRow = () => entry.views.some(view => {
         const item = view.row.isConnected && R.readRow(view.row, url, part.componentType);
-        return item && item.part.sourceUrl === part.sourceUrl && C.cacheKey(item.part) === C.cacheKey(part);
+        return item && partKey(item.part) === partKey(part);
       });
+      const partCurrent = () => {
+        if (!current()) return false;
+        if (hasCurrentRow()) return true;
+        // A response may arrive before the observer sees a replacement row.
+        reconcile();
+        return current() && hasCurrentRow();
+      };
       const fresh = state => state?.result && C.cacheableSource(state.result) && !state.error &&
         Date.now() - Date.parse(state.result.checkedAt) < C.CACHE_TTL;
       if (R.providers(part).every(provider => fresh(entry.states[provider]))) { entry.checked = true; refresh(); continue; }
@@ -229,28 +237,39 @@
     if (current()) { scanning = false; refresh(); }
   }
   function reconcile() {
+    if (!enabled() && !toolbar && !document.getElementById("origin-lens-results-style")) return;
+    // Cloning a result row copies its hidden attribute and an empty shadow host.
+    for (const row of document.querySelectorAll("tr[data-origin-lens-hidden]")) {
+      if (!hiddenRows.has(row)) row.removeAttribute("data-origin-lens-hidden");
+    }
+    for (const host of document.querySelectorAll("aside[data-origin-lens-row]")) {
+      if (!host.shadowRoot) host.remove();
+    }
     if (!enabled() || !C.isDigiKeyResultsUrl(location.href)) { clear(); return; }
     if (pageUrl !== location.href) { clear(); pageUrl = location.href; filter = { mode: "all", country: "China", keepUnknown: true, scope: "all" }; }
     const rows = R.readRows(document, location.href).filter(item => C.componentTypeEnabled(item.part.componentType, settings));
-    const signature = rows.map(item => C.cacheKey(item.part)).join("\0");
-    if (signature !== currentRows.map(item => C.cacheKey(item.part)).join("\0")) stop();
+    const keys = rows.map(item => partKey(item.part));
+    if (keys.join("\0") !== currentRows.map(item => partKey(item.part)).join("\0")) stop();
+    const activeParts = new Set(keys);
     const activeRows = new Map(rows.map(item => [item.row, item]));
-    for (const entry of entries.values()) {
+    for (const [key, entry] of entries) {
       entry.views = entry.views.filter(view => {
         const item = activeRows.get(view.row);
-        if (item && item.part.sourceUrl === entry.part.sourceUrl && C.cacheKey(item.part) === C.cacheKey(entry.part) && item.anchor.contains(view.host)) return true;
+        if (item && partKey(item.part) === key && item.anchor.contains(view.host)) return true;
         restore(view.row); view.host.remove(); return false;
       });
+      // A replacement DOM node for the same part can reuse its in-page reports.
+      if (!activeParts.has(key)) entries.delete(key);
     }
     for (const row of hiddenRows) if (!activeRows.has(row)) restore(row);
-    for (const [key, entry] of entries) if (!entry.views.length) entries.delete(key);
     currentRows = rows;
     if (!rows.length) { toolbar?.remove(); toolbar = null; ui = null; return; }
     const table = rows[0].row.closest("table");
     if (!toolbar?.isConnected || toolbar.nextElementSibling !== table) { toolbar?.remove(); mountToolbar(table); }
     for (const item of rows) {
-      const key = C.cacheKey(item.part); let entry = entries.get(key);
+      const key = partKey(item.part); let entry = entries.get(key);
       if (!entry) { entry = { part: item.part, states: {}, views: [], checked: false }; entries.set(key, entry); readSaved(entry); }
+      else entry.part = item.part;
       if (!entry.views.some(view => view.row === item.row)) {
         const host = el("aside", undefined, item.anchor); host.setAttribute("data-origin-lens-row", "");
         const root = rootFor(host, item.anchor), body = el("section", undefined, root); body.className = "row";
@@ -282,7 +301,8 @@
       for (const entry of entries.values()) {
         // Re-read removed cache records too, including an explicit Clear cache.
         for (const provider of R.providers(entry.part)) {
-          const state = entry.states[provider], key = state?.result && C.sourceCacheKey(provider, state.result.identity);
+          const state = entry.states[provider];
+          const key = state?.cacheKey || (C.cacheableSource(state?.result) && C.sourceCacheKey(provider, state.result.identity));
           const removed = key && changes[key] && !changes[key].newValue;
           const oldApiResult = changes.mouserApiRevision && state?.result && !C.cacheableSource(state.result);
           if (removed || oldApiResult) { delete entry.states[provider]; entry.checked = false; }

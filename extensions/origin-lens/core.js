@@ -559,7 +559,7 @@
         if (!["st", "ti", "microchip", "infineon", "samtec", "harwin"].includes(provider) && (productUrl(r.sourceUrl, provider) !== productUrl(found.sourceUrl, provider) ||
           new URL(r.sourceUrl).hostname !== found.host)) continue;
       } catch { continue; }
-      matches.push({ result: r, cached: true, stale: age >= CACHE_TTL });
+      matches.push({ result: r, cacheKey: key, cached: true, stale: age >= CACHE_TTL });
     }
     return matches.sort((a,b) => Date.parse(b.result.checkedAt) - Date.parse(a.result.checkedAt))[0] || null;
   }

@@ -89,7 +89,8 @@ a recognized category use **Other / unrecognized**. Each identified row
 displays any saved origin evidence for that part.
 **Check this page** requests reports for the loaded rows from DigiKey, the
 configured Mouser Search API and supported manufacturers. **Stop checking**
-stops the scan. Mouser API reports are displayed live on that page.
+skips the remaining parts and ignores late responses. Mouser API reports
+are displayed live on that page.
 
 Choose **With country** or **Without country** and select a country. The
 default checks every reported stage. Choose **Origin**, **Assembly**,

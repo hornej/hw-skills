@@ -310,12 +310,15 @@ privacy disclosures; it has not been built. See [shared credentials](DEVELOPMENT
 
 ### Validation record — December 2, 2026
 
-- All 139 offline tests passed for 0.13.3.
+- All 142 offline tests passed for 0.13.3.
 - The release ZIP contained 34 runtime and license files. The extracted ZIP
   loaded in Chrome for Testing 158 with a fresh profile. On saved DigiKey
   markup served at category and search URLs, the popup toggle, country
   filter, handling of unknown rows and restoration of hidden rows worked.
-  Filtering saved reports generated no lookup requests.
+  Filtering saved reports generated no lookup requests. Clearing older-format
+  reports updated the filter immediately. Replacing a table row preserved
+  its live Mouser fixture for the same part, and copied rows with ambiguous
+  identities stayed visible.
 
 ### Known limits to disclose
 

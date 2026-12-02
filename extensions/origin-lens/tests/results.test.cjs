@@ -130,6 +130,11 @@ test('Mouser API evidence stays on the current page and clears when its key chan
   await pause(); await pause();
   assert.match(text(), /Spain/);
   assert.ok(!Object.values(await page.storage.local.get(null)).some(value => value?.result?.sourceKind === 'Mouser Search API'));
+  const website = websiteReport(part, 'Taiwan');
+  website.checkedAt = new Date(Date.now() - 60000).toISOString();
+  await page.storage.local.set(savedEntry(website));
+  await page.storage.local.remove(Object.keys(savedEntry(website)));
+  assert.match(text(), /Spain/);
   await page.storage.local.set({mouserApiRevision: 'new-key'});
   assert.doesNotMatch(text(), /Spain/);
 });
@@ -269,4 +274,74 @@ test('results-page worker accepts bounded source operations but rejects unrelate
   assert.equal((await ask({...message,part:{...part,provider:'mouser',host:'www.mouser.com',sourceUrl:'https://www.mouser.com/en/ProductDetail/Test/X'}})).code,'request');
   for(const url of ['https://www.digikey.com/account/','https://www.digikey.com/en/products/result-evil','https://evil.test/en/products/result'])assert.equal(listener(message,{...sender,url},()=>{}),false);
   assert.equal(requests,1);
+});
+
+test('removing an older-format cache key updates the filter from the remaining evidence', async () => {
+  const part = R.readRows(parseHTML(markup()).document, fixture.url)[0].part;
+  const recent = websiteReport(part, 'China');
+  const earlier = websiteReport(part, 'Taiwan');
+  earlier.checkedAt = new Date(Date.now() - 60000).toISOString();
+  const legacyKey = C.sourceCacheKey('mouser', part);
+  const page = harness({...savedEntry(earlier), [legacyKey]: {key: legacyKey, result: recent}});
+  await pause();
+  const row = page.document.querySelector('tbody tr');
+  page.change(page.root().querySelector('#origin-mode-exclude'), true);
+  assert.ok(row.hasAttribute('data-origin-lens-hidden'));
+  await page.storage.local.remove([legacyKey]);
+  assert.equal(row.hasAttribute('data-origin-lens-hidden'), false);
+  const reportText = () => row.querySelector('[data-origin-lens-row]').shadowRoot.querySelector('section').textContent;
+  assert.match(reportText(), /Taiwan/);
+  await page.storage.local.remove(Object.keys(savedEntry(earlier)));
+  assert.doesNotMatch(reportText(), /Taiwan|China/);
+});
+
+test('a replacement row for the same part keeps its live Mouser report and filter', async () => {
+  let release;
+  const response = new Promise(resolve => { release = resolve; });
+  const page = harness({}, async message => {
+    if (message.operation !== 'mouser-api') return {ok: false, code: 'auth', message: 'Sign-in required'};
+    await response;
+    return {ok: true, data: report(message.part, 'China')};
+  });
+  const row = page.document.querySelector('tbody tr');
+  for (const other of [...page.document.querySelectorAll('tbody tr')].slice(1)) other.remove();
+  await pause();
+  page.change(page.root().querySelector('#origin-mode-exclude'), true);
+  page.root().querySelector('button').click();
+  await pause();
+  const template = parseHTML(markup([fixture.rows[0]])).document.querySelector('tbody tr');
+  const freshRow = () => page.document.importNode(template, true);
+  const pendingRow = freshRow();
+  row.replaceWith(pendingRow);
+  release();
+  await pause();
+  assert.ok(pendingRow.hasAttribute('data-origin-lens-hidden'));
+  const replacement = freshRow();
+  pendingRow.replaceWith(replacement);
+  page.mutate();
+  await pause();
+  assert.ok(replacement.hasAttribute('data-origin-lens-hidden'));
+  assert.match(replacement.querySelector('[data-origin-lens-row]').shadowRoot.querySelector('section').textContent, /China/);
+  assert.equal(page.calls.length, 2);
+  assert.ok(!Object.values(await page.storage.local.get(null)).some(value => value?.result));
+});
+
+test('a cloned hidden row for a different or unrecognized part starts visible', async () => {
+  const part = R.readRows(parseHTML(markup()).document, fixture.url)[0].part;
+  const page = harness(savedEntry(websiteReport(part, 'China')));
+  await pause();
+  page.change(page.root().querySelector('#origin-mode-exclude'), true);
+  const first = page.document.querySelector('tbody tr');
+  assert.ok(first.hasAttribute('data-origin-lens-hidden'));
+  const replacement = first.cloneNode(true);
+  const unmatched = first.cloneNode(true);
+  const next = parseHTML(markup([fixture.rows[3]])).document.querySelector('tbody tr');
+  replacement.replaceChildren(...next.children);
+  unmatched.querySelector('[data-mfg-number]').remove();
+  first.replaceWith(replacement, unmatched);
+  page.mutate();
+  await pause();
+  assert.equal(replacement.hasAttribute('data-origin-lens-hidden'), false);
+  assert.equal(unmatched.hasAttribute('data-origin-lens-hidden'), false);
+  assert.equal(unmatched.querySelector('[data-origin-lens-row]'), null);
 });

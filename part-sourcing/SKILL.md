@@ -1,6 +1,6 @@
 ---
 name: part-sourcing
-description: Compare exact electronic parts using Nexar/Octopart, Mouser, DigiKey, LCSC, and JLCPCB component details, with quantity pricing, stock, and separate origin evidence. Use for candidate lists, BOM sourcing, and procurement constraints after technical requirements are established.
+description: Compare exact electronic parts using Nexar/Octopart, Mouser, DigiKey, LCSC, JLCPCB, and CircuitHub. Use for candidate lists, BOM sourcing, distributor price and stock, CircuitHub availability and quote sourcing checks, and component origin evidence.
 ---
 
 # Part sourcing
@@ -17,6 +17,10 @@ current task.
   Read [CubeMX pin screening](references/stm32-cubemx.md) for mapping and validation.
 - For broad availability screening, use Nexar's batch API. Read
   [provider access](references/providers.md) before calling a provider.
+- When the user asks what CircuitHub can source, check exact MPNs through
+  [CircuitHub Parts Search](references/providers.md#circuithub). When checking a
+  specific build, read the existing quote's part lines and blockers for that
+  revision and quantity.
 - For final stock and prices, use the existing `digikey-part-selection` client or
   the Mouser or LCSC helper here. Refresh exact distributor SKUs and packaging choices.
 - For LCSC or JLCPCB, read [LCSC and JLCPCB access](references/lcsc-jlcpcb.md).

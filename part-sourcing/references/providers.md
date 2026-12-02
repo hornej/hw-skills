@@ -1,13 +1,60 @@
 # Provider access and limits
 
-Documentation and public schemas inspected on 2026-10-15. Validate each provider
-with the user's provisioned access before claiming live availability. Offline
-fixtures do not establish authentication, account entitlements, or current stock.
+Documentation and public schemas inspected on 2026-10-15 unless dated below.
+Validate each provider with the user's provisioned access before claiming live
+availability. Offline fixtures do not establish authentication, account
+entitlements, or current stock.
 Installing the skill does not create an account, subscription, API key, or OAuth
 grant.
 
 For environment variables and optional Windows launchers, see
 [credential injection](credentials.md).
+
+## CircuitHub
+
+Use CircuitHub's catalog to check the availability it reports for an exact MPN.
+The beta API documentation was checked on December 2, 2026. [Parts Search API](https://api.circuithub.com/docs/guides/parts)
+
+- Use the read-only `search_parts` tool on a connected CircuitHub MCP server or
+  run the CLI. Check the CLI sign-in with `circuithub auth status`. The current
+  CLI uses `circuithub auth login` for browser sign-in and renews its access
+  automatically. Read-only access covers parts and existing quotes. If access
+  is unavailable, record CircuitHub availability as unknown.
+  [MCP tools](https://api.circuithub.com/docs/ai-assistants/tools) · [CLI installation](https://api.circuithub.com/docs/getting-started/installation) · [Authentication](https://api.circuithub.com/docs/getting-started/authentication/)
+- Supply one full MPN and, when known, its manufacturer. Check both fields
+  in `exactMatches`. Use `inexactMatches` only to discover
+  candidates for separate qualification. Record the part ID, exact identity,
+  `available`, `moq`, and retrieval time. A missing or ambiguous exact match
+  leaves availability unknown. Preserve zero stock and null MOQ separately.
+
+```text
+circuithub part search --mpn "CL05A475KP5ZRNC" --json
+```
+
+CLI 0.37.0 takes a positional search term. With that version, use
+`circuithub part search "CL05A475KP5ZRNC" --json` and verify the returned MPN
+and manufacturer.
+
+For direct REST access from PowerShell, use a CLI with `circuithub auth token`
+and pass its bearer token in the request header.
+
+```powershell
+$circuitHubToken = circuithub auth token
+if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($circuitHubToken)) { throw 'CircuitHub sign-in required' }
+$mpn = [uri]::EscapeDataString('CL05A475KP5ZRNC')
+Invoke-RestMethod -Method Get -Uri "https://api.circuithub.com/v1/parts?mpn=$mpn" `
+  -Headers @{ Authorization = "Bearer $circuitHubToken" } `
+  -TimeoutSec 20 -MaximumRedirection 0
+```
+
+Catalog records give availability and minimum order quantity. Verify the actual
+build using the [existing quote and parts breakdown](https://api.circuithub.com/docs/guides/quoting/).
+Use `GET /v1/quotes/{quoteId}` and `GET /v1/quotes/{quoteId}/parts` or the
+connected `get_quote` and `get_quote_parts` tools. Check the revision,
+quantity, expiry, and exact selected MPN, then inspect `shortfall`,
+`orderQuantity`, and any sourcing blockers. Use the quote to establish build
+orderability and distributor evidence to verify supplier, price, packaging,
+and origin.
 
 ## Nexar / Octopart
 

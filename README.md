@@ -14,7 +14,7 @@ details and the installation boundary.
 | --- | --- |
 | [hardware-design-review](hardware-design-review/SKILL.md) | Review component suitability, BOM/placement evidence, grounding, board interfaces and release readiness using available CAD evidence. |
 | [digikey-part-selection](digikey-part-selection/SKILL.md) | Find and compare exact parts using DigiKey catalog data, current purchasing information and manufacturer datasheets. |
-| [part-sourcing](part-sourcing/SKILL.md) | Compare Nexar/Octopart, Mouser, LCSC and DigiKey availability/prices, collect origin evidence, and query live-validated JLCPCB component details. |
+| [part-sourcing](part-sourcing/SKILL.md) | Compare distributor offers, check CircuitHub catalog availability, query JLCPCB component details, and collect origin evidence. |
 | [st-origin-lookup](st-origin-lookup/SKILL.md) | Retrieve ST declared country of origin for exact ordering codes while preserving unknown manufacturing stages. |
 
 The [Origin Lens Chrome extension](extensions/origin-lens/README.md) compares

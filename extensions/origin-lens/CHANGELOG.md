@@ -51,3 +51,7 @@ graphics and reproducible packaging. Mouser API reports are now live-only, and
 previously cached API reports are removed automatically.
 Version 0.12.5 uses only Origin Lens branding in the documentation, settings
 preview and promotional tile, and directs popup support links to GitHub.
+Version 0.13.3 adds an optional country and manufacturing-stage filter to
+English DigiKey result tables. The list view starts off. Users can show saved
+evidence or explicitly check the loaded rows. Mouser API reports stay on the
+open page.

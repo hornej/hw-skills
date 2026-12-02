@@ -31,7 +31,7 @@
     { id: "other", label: "Other / unrecognized", hint: "Sensors, optoelectronics & uncategorized parts", defaultEnabled: true }
   ].map(Object.freeze));
   const typeKey = type => "component-type:" + type;
-  const PREFERENCE_KEYS = Object.freeze(["enabled", ...COMPONENT_TYPES.map(t => typeKey(t.id))]);
+  const PREFERENCE_KEYS = Object.freeze(["enabled", "listViewEnabled", ...COMPONENT_TYPES.map(t => typeKey(t.id))]);
   function componentTypeEnabled(type, settings = {}) {
     const definition = COMPONENT_TYPES.find(t => t.id === type) || COMPONENT_TYPES.find(t => t.id === "other");
     const value = settings[typeKey(definition.id)];
@@ -112,6 +112,20 @@
 
   function cacheKey(identity) {
     return CACHE_PREFIX + JSON.stringify([identity.provider, identity.host, manufacturerKey(identity.manufacturer), identity.mpn, identity.sku]);
+  }
+
+  async function saveSource(storage, result) {
+    if (!cacheableSource(result) || !hasSourceEvidence(result)) return;
+    const key = sourceCacheKey(result.identity.provider, result.identity);
+    await storage.set({ [key]: { key, result } });
+    const saved = await storage.get(null);
+    const records = Object.entries(saved).filter(([name]) => name.startsWith("origin-lens:v"))
+      .sort((a, b) => Date.parse(b[1]?.result?.checkedAt || 0) - Date.parse(a[1]?.result?.checkedAt || 0));
+    const remove = records.filter(([name, entry], index) => {
+      const time = Date.parse(entry?.result?.checkedAt);
+      return !name.startsWith(CACHE_PREFIX) || index >= 100 || !Number.isFinite(time) || Date.now() - time >= CACHE_RETENTION;
+    }).map(([name]) => name);
+    if (remove.length) await storage.remove(remove);
   }
 
   function cacheableSource(record) {
@@ -490,6 +504,14 @@
     } catch { throw new LookupError("url", "The source did not provide a supported product URL."); }
   }
 
+  function isDigiKeyResultsUrl(value) {
+    try {
+      const url = new URL(value);
+      return url.origin === "https://www.digikey.com" && !url.username && !url.password &&
+        /^\/en\/products\/(?:filter\/.+|result\/?)$/.test(url.pathname);
+    } catch { return false; }
+  }
+
   function sourceHost(provider, part) {
     if (provider === "ti") return "www.ti.com";
     if (provider === "lcsc") return "www.lcsc.com";
@@ -537,7 +559,7 @@
         if (!["st", "ti", "microchip", "infineon", "samtec", "harwin"].includes(provider) && (productUrl(r.sourceUrl, provider) !== productUrl(found.sourceUrl, provider) ||
           new URL(r.sourceUrl).hostname !== found.host)) continue;
       } catch { continue; }
-      matches.push({ result: r, cached: true, stale: age >= CACHE_TTL });
+      matches.push({ result: r, cacheKey: key, cached: true, stale: age >= CACHE_TTL });
     }
     return matches.sort((a,b) => Date.parse(b.result.checkedAt) - Date.parse(a.result.checkedAt))[0] || null;
   }
@@ -762,7 +784,7 @@
   }
 
   const api = { VERSION, CACHE_TTL, CACHE_RETENTION, CACHE_PREFIX, PROVIDERS, COMPONENT_TYPES, PREFERENCE_KEYS, typeKey, componentTypeEnabled, classifyCategories, readComponentType, LookupError, normalize, same, field, parseListId, cacheKey, isFresh, readIdentity, fromDigiKey, fromMouser, getJson, discoverList, lookupDigiKey,
-    TI_SHIP_TO, tiUrl, tiRequest, fromTI,
+    TI_SHIP_TO, tiUrl, tiRequest, fromTI, isDigiKeyResultsUrl, saveSource,
     cacheableSource, disallowedCacheKeys, hasOriginEvidence, hasSourceEvidence, manufacturerKey, sameManufacturer, assertMatch, productUrl, sourceHost, sourceCacheKey, sourceFresh, savedSource, crossDigiKey, mouserCandidate, parseHtml, lookupMouser, lookupMouserAuto, fromMouserApi, manufacturerProvider, microchipUrl, fromMicrochip, infineonUrl, fromInfineon, manufacturerPageUrl, fromManufacturerPage, lookupManufacturerPage, stFamily, stParent, stProduct, fromST, lookupST, disagreement,
     stAssemblyDocuments, lcscSupported, lcscSearchUrl, lcscImageUrl, lcscReview, validLCSCPhotos, lcscCandidate, fromLCSC, lookupLCSC };
   if (typeof module !== "undefined" && module.exports) module.exports = api;

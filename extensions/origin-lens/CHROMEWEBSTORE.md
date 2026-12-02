@@ -1,8 +1,9 @@
 # Chrome Web Store listing — Origin Lens
 
-Last updated: 2026-10-21
+Last updated December 2, 2026
 
-**Release candidate 0.12.5 prepared; not submitted.** Publisher identity pending.
+**The 0.13.3 source build adds an optional DigiKey list view.** The current
+GitHub prerelease is 0.12.5. Publisher identity pending.
 This record contains the submission copy and remaining dashboard/manual checks.
 Installation and release steps are in the [README](README.md#install-or-update).
 
@@ -23,7 +24,10 @@ Compare component origin reports on DigiKey and Mouser, with local OCR of LCSC p
 **Detailed description** (draft store copy):
 
 Compare country-of-origin reports for electronic components while viewing
-DigiKey and Mouser product pages.
+DigiKey and Mouser product pages. Turn on DigiKey list view to include or
+exclude loaded result rows by country and manufacturing stage. You can show
+saved reports, choose **Check this page** to look up the loaded parts, and
+keep unknown parts visible.
 
 See separate reports from distributors and supported manufacturers, with source
 links, check times and exact ordering-code matches. Supported manufacturer
@@ -56,7 +60,8 @@ entire supply chain or establish that alternative parts are interchangeable.
 **Category:** Shopping (proposed; confirm the dashboard category at submission)
 
 **Single purpose:** Compare origin and manufacturing evidence for exact
-electronic component ordering codes on DigiKey and Mouser product pages.
+electronic component ordering codes on supported product pages and DigiKey
+result tables.
 
 **Primary language:** English
 
@@ -83,15 +88,15 @@ visual style; no slogans or implied supplier endorsement. See Google's
 ## Permissions justification
 
 The release currently requests two extension permissions and fourteen named
-HTTPS hosts. Content scripts run only on the supported DigiKey and Mouser
-product-page paths in `manifest.json`. Host access also allows cross-source
-requests while the user is viewing either distributor.
+HTTPS hosts. Content scripts run on supported DigiKey and Mouser product
+pages and English DigiKey filter and search-result pages. List lookups start
+when the user chooses **Check this page**.
 
 | Permission | Type | User-facing reason |
 | --- | --- | --- |
-| `storage` | permissions | Save on/off and component-type preferences, source settings, request limits and dated part reports in this browser. |
+| `storage` | permissions | Save on/off, list-view and component-type preferences, source settings, request limits and eligible dated reports in this browser. |
 | `offscreen` | permissions | Read package markings locally from supplier photos and parse source responses without opening an extra visible tab. |
-| `https://www.digikey.com/*` | host_permissions | Identify the viewed component, show the comparison panel, and retrieve exact-part origin using the existing DigiKey session. List discovery reads metadata, not list contents, and does not add parts. |
+| `https://www.digikey.com/*` | host_permissions | Identify parts on product pages and in enabled result tables. Use the existing DigiKey session for exact-part lookups, including user-started table scans. |
 | `https://www.mouser.com/*` | host_permissions | Identify the viewed component, show the panel and retrieve exact-part compliance information from Mouser's main website. |
 | `https://eu.mouser.com/*` | host_permissions | Support Mouser's European product pages and their source-specific compliance reports. |
 | `https://api.mouser.com/*` | host_permissions | Retrieve exact-part origin using the user's Mouser Search API key, including while viewing DigiKey. |
@@ -132,7 +137,7 @@ published privacy policy. Confirm the final selections against Google's
 | Authentication information | Yes | The optional Mouser key is saved locally and sent only to `api.mouser.com`. The browser can attach existing cookies to DigiKey, Mouser website and TI requests; the extension does not extract passwords or cookie values. |
 | Personal communications | No | Not used. |
 | Location | No device-location collection | TI queries specify United States as the report destination, not an inferred user location. Contacted servers receive normal network metadata, including an IP address. |
-| Web history | Limited to supported product context | Current product URL, manufacturer, part number and supplier SKU are read and retained with reports. Relevant identifiers are sent to lookup sources. There is no browser-history API access or general browsing-history collection. |
+| Web history | Limited to supported product pages and enabled result tables | The extension reads product URLs, manufacturers, part numbers and supplier SKUs. A user-started table scan sends relevant identifiers to lookup sources. Eligible reports include their source links. |
 | User activity | Local controls only | On/off, component selection and explicit source/cache actions affect local settings and requests. No clickstream, keystroke or usage analytics is recorded. |
 | Website content | Yes | Part identifiers, origin/manufacturing fields, source links, ordering options, photos and extracted markings support the comparison. Photo bytes are processed locally; extracted evidence is cached. No photos are uploaded to a recognition service. |
 
@@ -214,6 +219,7 @@ the first item; increase it for subsequent uploads to that same item.
 | --- | --- | --- | --- |
 | 0.12.4 | 2026-10-20 | Initial store candidate; live-only Mouser API results, privacy policy and store assets; includes current OCR and ST document-evidence updates | Prepared; not submitted |
 | 0.12.5 | 2026-10-21 | Origin Lens branding only; GitHub support links; refreshed settings screenshot and promotional tile | Prepared; not submitted |
+| 0.13.3 | 2026-12-02 | Optional DigiKey result-table filtering by country and manufacturing stage | Source build |
 
 ## Review notes and remaining work
 
@@ -237,8 +243,8 @@ the first item; increase it for subsequent uploads to that same item.
 ### Release build and reviewer instructions
 
 Run `python extensions/origin-lens/scripts/package-release.py` from the release
-checkout. Upload `extensions/origin-lens/dist/origin-lens-0.12.5.zip`, not the
-repository archive. The adjacent `.sha256` and `-inventory.json` identify the
+checkout. The extension package is `extensions/origin-lens/dist/origin-lens-<version>.zip`.
+The adjacent `.sha256` and `-inventory.json` identify the
 exact contents. Development scripts, tests, store assets and credentials are
 excluded. The ZIP includes the extension license and bundled OCR notices.
 
@@ -262,6 +268,10 @@ excluded. The ZIP includes the extension license and bundled OCR notices.
    its row explains the sign-in requirement. Website protection, supplier changes
    or unavailable part data may produce an explicit unavailable/unknown result;
    the extension does not assign a country from an unmatched part.
+6. Turn on **DigiKey list view** in the popup and open an English DigiKey
+   connector results table. Select **Check this page** to request origin
+   reports. Select **Without country**, choose a reported country, and
+   toggle **Keep unknown / unchecked**. Select **All** to show every row.
 
 Run the offline suite with `node --test extensions/origin-lens/tests/*.test.cjs`.
 It exercises matching, rendering, toggles, cancellation, credentials, source
@@ -297,6 +307,18 @@ privacy disclosures; it has not been built. See [shared credentials](DEVELOPMENT
   and privacy links were verified, with no browser script errors.
 - The change is limited to branding, support links, documentation and release
   metadata. The exact packaged-extension installation check remains pending.
+
+### Validation record — December 2, 2026
+
+- All 142 offline tests passed for 0.13.3.
+- The release ZIP contained 34 runtime and license files. The extracted ZIP
+  loaded in Chrome for Testing 158 with a fresh profile. On saved DigiKey
+  markup served at category and search URLs, the popup toggle, country
+  filter, handling of unknown rows and restoration of hidden rows worked.
+  Filtering saved reports generated no lookup requests. Clearing older-format
+  reports updated the filter immediately. Replacing a table row preserved
+  its live Mouser fixture for the same part, and copied rows with ambiguous
+  identities stayed visible.
 
 ### Known limits to disclose
 

@@ -415,16 +415,6 @@
     }
   }
 
-  async function saveCache(result) {
-    if (!C.cacheableSource(result)) return;
-    const key = C.sourceCacheKey(result.identity.provider, result.identity);
-    await chrome.storage.local.set({ [key]: { key, result } });
-    const all = await chrome.storage.local.get(null);
-    const entries = Object.entries(all).filter(([k]) => k.startsWith("origin-lens:v")).sort((a,b) => Date.parse(b[1]?.result?.checkedAt || 0) - Date.parse(a[1]?.result?.checkedAt || 0));
-    const remove = entries.filter(([k,r],i) => !k.startsWith(C.CACHE_PREFIX) || i >= 100 || !Number.isFinite(Date.parse(r?.result?.checkedAt)) || Date.now() - Date.parse(r.result.checkedAt) >= C.CACHE_RETENTION).map(([k]) => k);
-    if (remove.length) await chrome.storage.local.remove(remove);
-  }
-
   async function load(force = false) {
     if (!enabled || !identity || closed || !C.componentTypeEnabled(identity.componentType, preferences)) return;
     lookupController?.abort();
@@ -555,7 +545,7 @@
             ? { ...latest, error: "The latest response did not report an origin for this part." }
             : latest && Date.parse(latest.result.checkedAt) > Date.parse(result.checkedAt) ? latest : { result, cached: false };
           try {
-            if (states[provider].result === result && C.hasSourceEvidence(result)) await saveCache(result);
+            if (states[provider].result === result) await C.saveSource(chrome.storage.local, result);
           } catch { /* Still display live evidence when local storage is unavailable. */ }
         }
       } catch (error) {

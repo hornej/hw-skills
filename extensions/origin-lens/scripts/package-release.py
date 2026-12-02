@@ -9,7 +9,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNTIME = (
-    "manifest.json", "background.js", "content.js", "core.js", "network.js",
+    "manifest.json", "background.js", "content.js", "core.js", "network.js", "results.js", "results-content.js",
     "credentials.js", "ocr.js", "ocr-engine.js", "ocr-bridge.js", "st-options.js",
     "offscreen.html", "offscreen.js", "popup.html", "popup.css", "popup.js",
     "popup-api.js", "LICENSE", "THIRD_PARTY_NOTICES.md",

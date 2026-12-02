@@ -27,7 +27,7 @@ function popupHarness(saved) {
     setAttribute(key,value){this.attributes[key]=value;}
     addEventListener(name,fn){this.events[name]=fn;}
   }
-  for(const id of ['status','enabled','component-types','enabled-state','enabled-hint','type-options','clear'])new Element(id);
+  for(const id of ['status','enabled','list-view','list-view-state','component-types','enabled-state','enabled-hint','type-options','clear'])new Element(id);
   const document={getElementById:id=>nodes.find(n=>n.id===id),createElement:()=>new Element()};
   vm.runInNewContext(script('popup.js'),{OriginLens:C,document,chrome:{storage:saved}});
   return {get:document.getElementById,change:async(id,checked)=>{const input=document.getElementById(id);input.checked=checked;await input.events.change();}};
@@ -48,10 +48,26 @@ test('popup rolls back a failed save and reflects category changes from another 
   const saved=storage(),popup=popupHarness(saved);await settle();
   const originalSet=saved.local.set;saved.local.set=async()=>{throw new Error('Storage failed');};
   await popup.change('type-passives',true);
+  await popup.change('list-view',true);
+  assert.equal(popup.get('list-view').checked,false);assert.equal(popup.get('list-view').disabled,false);
   assert.equal(popup.get('type-passives').checked,false);assert.equal(popup.get('type-passives').disabled,false);
   assert.match(popup.get('status').textContent,/could not be saved/);
   saved.local.set=originalSet;await saved.local.set({[C.typeKey('passives')]:true});
   assert.equal(popup.get('type-passives').checked,true);
+});
+
+test('list-view preference persists independently of master and component choices',async()=>{
+  const saved=storage(),popup=popupHarness(saved);await settle();
+  assert.equal(popup.get('list-view').checked,false);
+  await popup.change('list-view',true);
+  assert.equal(saved.values.listViewEnabled,true);assert.equal(popup.get('enabled').checked,true);
+  assert.equal(popup.get('type-ics').checked,true);
+  const reopened=popupHarness(saved);await settle();
+  assert.equal(reopened.get('list-view').checked,true);
+  await reopened.change('enabled',false);await reopened.change('enabled',true);
+  assert.equal(popup.get('list-view').checked,true);
+  await reopened.change('list-view',false);
+  assert.equal(popup.get('list-view').checked,false);
 });
 
 test('worker rejects requests while off and resumes after enabling, including a fresh worker',async()=>{

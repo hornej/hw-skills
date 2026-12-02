@@ -80,6 +80,30 @@ available source data. See [setup and troubleshooting](SETUP.md).
 
 Select any screenshot to enlarge it.
 
+## Filter DigiKey result tables
+
+The 0.13.3 source build adds **DigiKey list view** in the toolbar popup.
+Turn it on, then open an English DigiKey category or search results table.
+The table follows the component-type setting for its category. Tables without
+a recognized category use **Other / unrecognized**. Each identified row
+displays any saved origin evidence for that part.
+**Check this page** requests reports for the loaded rows from DigiKey, the
+configured Mouser Search API and supported manufacturers. **Stop checking**
+skips the remaining parts and ignores late responses. Mouser API reports
+are displayed live on that page.
+
+Choose **With country** or **Without country** and select a country. The
+default checks every reported stage. Choose **Origin**, **Assembly**,
+**Wafer / diffusion** or **Testing** to narrow it. Open **Sources** on a
+row to see who reported each value. The filter uses reported country fields
+and applicable ST assembly notices. A notice identifies possible assembly
+routes for its listed ordering codes.
+
+**Keep unknown / unchecked** starts on. Rows with ambiguous part identities
+stay visible. **All** restores the loaded rows. Changing pages resets the
+filter. Turning off **DigiKey list view** restores the table and keeps your
+product-page settings. The download linked above is the 0.12.5 release.
+
 ## Update an unpacked installation
 
 Updates are manual until the Chrome Web Store edition is available.

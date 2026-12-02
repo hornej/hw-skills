@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Variant selection follows Universal Netlist 1.14.4 service/load-netlist.js.
+// Variant selection follows Universal Netlist 1.16.1 service/load-netlist.js.
 // See ../../THIRD_PARTY.md and ../../vendor/universal-netlist/LICENSE.
 import { parseAltiumProject } from './project.mjs';
 import { parseAltiumProjectVariants } from '../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/project-variants.js';

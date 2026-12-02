@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from Universal Netlist 1.14.4 by Valentino Zegna / IntelligentElectron.
+// Derived from Universal Netlist 1.16.1 by Valentino Zegna / IntelligentElectron.
 // Modified: physical annotation before extraction and collision-safe hierarchy.
 // See ../../THIRD_PARTY.md and ../../vendor/universal-netlist/LICENSE.
 /**
@@ -151,10 +151,12 @@ export const channelDocument = (base, instance, channelFormat, scope, physical =
         name: group.name === undefined ? undefined : rename(group.name),
     }));
     const renameKeys = (map) => new Map([...map].map(([name, value]) => [rename(name), value]));
+    const netProperties = base.netlist.netProperties &&
+        Object.fromEntries(Object.entries(base.netlist.netProperties).map(([name, value]) => [rename(name), value]));
     return {
         ...base,
         placement: instance.key,
-        netlist: { nets, components },
+        netlist: { nets, components, ...(netProperties && { netProperties }) },
         links,
         nameSources: renameKeys(base.nameSources),
         netIdentifiers: renameKeys(base.netIdentifiers),

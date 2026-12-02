@@ -52,7 +52,7 @@ repository's generic workflows.
 | Workflow | Requirements and result |
 | --- | --- |
 | Hardware design review | Engineering guidance plus optional saved-connectivity and CAM adapters; no particular CAD installation required. |
-| Saved schematic connectivity | Node.js 22.15+; optional Universal Netlist 1.14.4 library. Pin/net membership, variant/DNP data, source hashes and membership comparison. See [setup and scope](hardware-design-review/references/connectivity.md). |
+| Saved schematic connectivity | Node.js 22.15+; optional Universal Netlist 1.16.1 library. Pin/net membership, variant/DNP data, source hashes and membership comparison. See [setup and scope](hardware-design-review/references/connectivity.md). |
 | Gerber/drill/IPC-356 inspection | Python 3.12+; optional Gerbonara 1.6.3. Layer/units manifest, drill bounds screening and SVG previews. See [setup and scope](hardware-design-review/references/manufacturing-inspection.md). |
 | DigiKey catalog | Python 3.10+ and Product Information API credentials for live queries; local cache and manufacturer-page fallbacks remain available. |
 | Batch sourcing and origin | Python 3.10+ and credentials/access for each selected provider. No quote creation, order placement or RFQs. |

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from Universal Netlist 1.14.4 by Valentino Zegna / IntelligentElectron.
+// Derived from Universal Netlist 1.16.1 by Valentino Zegna / IntelligentElectron.
 // Modified: physical annotation before extraction and collision-safe hierarchy.
 // See ../../THIRD_PARTY.md and ../../vendor/universal-netlist/LICENSE.
 /**
@@ -7,7 +7,7 @@
  * netlist across harnesses, ports, sheet entries, buses and power ports.
  */
 import { readAnnotations, instantiateRead, verifyAnnotations } from "./annotation.mjs";
-import { pinDesignator, pinNumber } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/components.js";
+import { hiddenPinNetName, pinDesignator, pinNumber } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/components.js";
 import { nodeFileReader, readText } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/context.js";
 import { RECORD_TYPES } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/types.js";
 import { fieldText, flattenHierarchy } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/records.js";
@@ -23,7 +23,7 @@ import { channelDocument, channelNetScope, sharedEntryNames } from "./channels.m
 import { linkedNetGroups } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/links.js";
 import { resolveBundles } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/bundles.js";
 import { planLocalNetRenames } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/net-scoping.js";
-import { LOCAL, PROVISIONAL, restoreLocalNames, applyNetRenames, canonicalNetName, mergeNetGroups, mergeNetlistInto, reconcileNetlist, settleProvisionalNames, } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/netlist.js";
+import { LOCAL, PROVISIONAL, restoreLocalNames, applyNetRenames, canonicalNetName, mergeNetGroups, mergeNetlistInto, pairDifferentialNets, reconcileNetlist, settleProvisionalNames, } from "../../node_modules/@intelligentelectron/universal-netlist/dist/parsers/altium/netlist.js";
 /** A sheet's `.Harness` file beside it, or no definitions. */
 const readHarnessDefinitions = async (files, schdocPath) => {
     try {
@@ -140,6 +140,9 @@ export const parseAltiumProject = async (projectPath, parseOptions) => {
                 shape.hasPorts = true;
             else if (record.RECORD === RECORD_TYPES.POWER_PORT) {
                 powerNames.add(identifierKey(fieldText(record, "Text") ?? ""));
+            } else if (record.RECORD === RECORD_TYPES.PIN) {
+                const hiddenNet = hiddenPinNetName(record);
+                if (hiddenNet) powerNames.add(identifierKey(hiddenNet));
             }
         }
     }
@@ -229,6 +232,7 @@ export const parseAltiumProject = async (projectPath, parseOptions) => {
     applyNetRenames(netlist, restoreLocalNames(netlist.nets));
     applyNetRenames(netlist, settleProvisionalNames(netlist.nets));
     reconcileNetlist(netlist);
+    pairDifferentialNets(netlist);
     applyAltiumVariant(netlist.components, parseAltiumProjectVariants(projectText), parseOptions?.variant);
     return { ...netlist, physical_identities: annotation.identities };
 };

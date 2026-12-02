@@ -8,7 +8,7 @@ import { parseArgs } from 'node:util';
 import { createNetlistService, loadNetlist } from '@intelligentelectron/universal-netlist/service';
 import { loadAltiumProject } from './altium/load.mjs';
 
-const PIN = '1.14.4';
+const PIN = '1.16.1';
 export const sha256 = data => createHash('sha256').update(data).digest('hex');
 
 export function membership(netlist) {

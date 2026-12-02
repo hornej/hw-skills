@@ -45,7 +45,7 @@ test('real parser extracts saved Altium pin membership and hashes every source',
   const { dir, design } = await fixture(t);
   const before = await readFile(path.join(dir, 'Main.SchDoc'));
   const report = await inspectConnectivity(design);
-  assert.equal(report.engine.version, '1.14.4');
+  assert.equal(report.engine.version, '1.16.1');
   assert.deepEqual(report.connections, [
     { refdes: 'J1', pin: '1', net: 'SIGNAL' },
     { refdes: 'J1', pin: '2', net: 'GND' },

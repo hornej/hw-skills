@@ -4,7 +4,7 @@ The adapter code and synthetic fixtures are MIT-licensed except for the explicit
 marked Apache-2.0 modules described below.
 
 `scripts/altium/project.mjs` and `scripts/altium/channels.mjs` are modified copies
-of the matching Universal Netlist **1.14.4** distributed modules. `load.mjs`
+of the matching Universal Netlist **1.16.1** distributed modules. `load.mjs`
 adapts its service variant-selection logic. They retain Apache-2.0 licensing;
 the upstream [LICENSE](vendor/universal-netlist/LICENSE) and
 [NOTICE](vendor/universal-netlist/NOTICE) are included. Changes apply physical
@@ -19,7 +19,7 @@ comparisons before upgrading the engine or changing this integration.
 
 | Dependency | Tested version | Upstream license and source |
 | --- | --- | --- |
-| Universal Netlist, by Valentino Zegna / IntelligentElectron | 1.14.4 | [Apache-2.0](https://github.com/IntelligentElectron/universal-netlist/blob/main/LICENSE), [repository](https://github.com/IntelligentElectron/universal-netlist) |
+| Universal Netlist, by Valentino Zegna / IntelligentElectron | 1.16.1 | [Apache-2.0](https://github.com/IntelligentElectron/universal-netlist/blob/main/LICENSE), [repository](https://github.com/IntelligentElectron/universal-netlist) |
 | Gerbonara, by jaseg, XenGi and contributors | 1.6.3 | [Apache-2.0](https://github.com/jaseg/gerbonara/blob/main/LICENSE), [repository](https://github.com/jaseg/gerbonara) |
 
 Install these packages separately. Their distributed LICENSE/NOTICE files and

@@ -2,7 +2,7 @@
 
 `scripts/inspect_connectivity.mjs` integrates
 [Universal Netlist](https://github.com/IntelligentElectron/universal-netlist)
-**1.14.4**, Apache-2.0, through its exported library service. Use it for pin/net
+**1.16.1**, Apache-2.0, through its exported library service. Use it for pin/net
 membership beyond BOM and symbol inventories. It reads supported Altium, KiCad,
 Cadence and Universal Netlist inputs. Local acceptance tests currently exercise
 Altium; other format readers are upstream capabilities, not locally qualified.
@@ -114,3 +114,7 @@ memberships** in the hierarchical Bluetooth Sentinel example and all **15/65**
 in the single-sheet control. See the
 [fix and rerun record](https://github.com/hornej/altium-tools/blob/main/docs/native-connectivity-fix-2026-11-12.md).
 These two exact matches do not qualify every Altium feature or assembly variant.
+
+On December 2, 2026, the installed adapter with Universal Netlist 1.16.1
+reproduced all 224 hierarchical and 65 single-sheet pin memberships against
+the saved native exports.

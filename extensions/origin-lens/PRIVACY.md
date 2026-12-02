@@ -1,6 +1,6 @@
 # Origin Lens privacy policy
 
-Effective date: October 21, 2026
+Updated December 2, 2026 for version 0.13.3
 
 Maintainer: **[hornej](https://github.com/hornej)**
 
@@ -8,7 +8,8 @@ Support and privacy questions: **[GitHub issue tracker](https://github.com/horne
 Issues are public; do not post credentials or confidential information.
 
 Origin Lens compares origin and manufacturing information for electronic
-components on supported DigiKey and Mouser product pages. This policy explains
+components on DigiKey and Mouser product pages and, when enabled, on English
+DigiKey result tables. This policy explains
 what the extension processes, where requests go, and how to remove local data.
 
 ## Information used by the extension
@@ -18,6 +19,12 @@ number, distributor part number, product URL and component category. It uses
 these identifiers to match reports to the exact component and to apply your
 component-type settings. It does not request access to your general browser
 history or monitor unrelated websites.
+
+**DigiKey list view** starts off. When enabled, it reads the identifiers in
+loaded result rows and shows available evidence. Selecting **Check this page**
+sends the relevant identifiers to DigiKey, the configured Mouser Search API
+and supported manufacturers. Choosing a country or manufacturing stage filters
+rows in the browser. The filter selection stays on the current page.
 
 The extension retrieves product information such as declared country of origin,
 manufacturing locations, source links, check times, ordering options and catalog
@@ -88,7 +95,8 @@ and supplier websites may maintain their own caches and account data separately.
 
 ## Your controls
 
-- Turn **Enable Origin Lens** off to stop its product-page lookups. Uncheck a
+- Turn **DigiKey list view** off to restore result rows and stop list lookups.
+- Turn **Enable Origin Lens** off to stop all lookups. Uncheck a
   component type to stop panels and lookups for that group. Collapsing or hiding
   a panel alone does not disable lookups.
 - Use **Data sources & cache → Clear cached results** to remove saved reports.

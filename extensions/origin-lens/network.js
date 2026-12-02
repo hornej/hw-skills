@@ -18,8 +18,9 @@
     const url = C.productUrl(part.sourceUrl, part.provider);
     if (new URL(url).hostname !== part.host) throw new C.LookupError("request", "Invalid component host.");
   }
-  function allowedSender(sender, extensionId) {
+  function allowedSender(sender, extensionId, allowResults = false) {
     if (sender?.id !== extensionId || sender.frameId !== 0 || !sender.tab) return false;
+    if (allowResults && C.isDigiKeyResultsUrl(sender.url)) return true;
     try { return !!C.productUrl(sender.url, new URL(sender.url).hostname === "www.digikey.com" ? "digikey" : "mouser"); } catch { return false; }
   }
 

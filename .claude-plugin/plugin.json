@@ -1,0 +1,11 @@
+{
+  "name": "hardware-skills",
+  "author": { "name": "Josh Horne" },
+  "description": "Source electronic components, check their origin, and review hardware designs.",
+  "skills": [
+    "./digikey-part-selection",
+    "./hardware-design-review",
+    "./part-sourcing",
+    "./st-origin-lookup"
+  ]
+}

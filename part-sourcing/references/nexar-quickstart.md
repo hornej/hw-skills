@@ -25,7 +25,7 @@ Codex. Supply `NEXAR_CLIENT_ID` and `NEXAR_CLIENT_SECRET` through the environmen
 that runs the helper. On Windows you can also use the Bitwarden-backed
 launcher. Keep credential values out of chat and Git. The helper obtains its
 own OAuth access token.
-[Install the skill](../../README.md#install-in-codex) · [Set up credentials](credentials.md)
+[Install the skills](../../docs/install-skills.md) · [Set up credentials](credentials.md)
 
 With those variables available, run this from the `hw-skills` repository root:
 

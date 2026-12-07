@@ -1,0 +1,12 @@
+{
+  "name": "hw-skills",
+  "description": "Hardware engineering skills maintained in hornej/hw-skills.",
+  "owner": { "name": "Josh Horne" },
+  "plugins": [
+    {
+      "name": "hardware-skills",
+      "source": "./",
+      "description": "Component sourcing, country-of-origin lookup, and hardware design review."
+    }
+  ]
+}

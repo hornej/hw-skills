@@ -3,6 +3,9 @@
 Reusable hardware engineering skills for component selection, sourcing,
 country-of-origin evidence and design review across CAD tools.
 
+New to skills? The installation guide walks through setup, a first prompt, and
+updates from GitHub. [Install in ChatGPT, Claude, or Codex](docs/install-skills.md)
+
 Altium-specific automation now lives in
 [altium-tools](https://github.com/hornej/altium-tools), with its file history
 preserved. See the [repository split](docs/repository-split.md) for migration
@@ -28,6 +31,10 @@ project. Component selection does not place orders, and source parsing or an
 export report does not establish engineering signoff.
 
 ## Install in Codex
+
+To install all four skills and follow updates from this repository, use the
+[Codex marketplace instructions](docs/install-skills.md#codex).
+For a one-time copy, paste the following request into a Codex chat.
 
 ```text
 Use $skill-installer to install hardware-design-review,

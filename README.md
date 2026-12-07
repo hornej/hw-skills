@@ -41,6 +41,9 @@ local edits before replacing existing same-name skills. Keep companion folders
 side by side for relative references. Installed skills are available on the next
 Codex turn; copied installations do not update automatically.
 
+For Octopart, follow the [Nexar API quickstart](part-sourcing/references/nexar-quickstart.md)
+to get credentials and run a first part lookup.
+
 For Altium, install `altium-library-migrate`, `altium-365-library-maintain` and
 `altium-design-review` from
 [hornej/altium-tools](https://github.com/hornej/altium-tools).

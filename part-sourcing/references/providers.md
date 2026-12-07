@@ -58,6 +58,9 @@ and origin.
 
 ## Nexar / Octopart
 
+For account setup, application credentials, and a first part lookup, see the
+[Nexar API quickstart](nexar-quickstart.md).
+
 - [Official API](https://support.nexar.com/support/solutions/articles/101000450648-introduction-to-the-nexar-api)
   and [public GraphQL schema](https://api.nexar.com/graphql?sdl).
 - Supply application credentials: `NEXAR_CLIENT_ID`, `NEXAR_CLIENT_SECRET`.

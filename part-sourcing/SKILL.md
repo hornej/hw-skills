@@ -15,8 +15,9 @@ current task.
   at a freshly checked, recorded commit before spending catalog quota. Use local
   CubeMX data for missing coverage, offline work, or a verified newer source.
   Read [CubeMX pin screening](references/stm32-cubemx.md) for mapping and validation.
-- For broad availability screening, use Nexar's batch API. Read
-  [provider access](references/providers.md) before calling a provider.
+- For broad availability screening, use Nexar's batch API. See the
+  [Nexar API quickstart](references/nexar-quickstart.md) for setup and
+  [provider access](references/providers.md#nexar--octopart) for query limits.
 - When the user asks what CircuitHub can source, check exact MPNs through
   [CircuitHub Parts Search](references/providers.md#circuithub). When checking a
   specific build, read the existing quote's part lines and blockers for that

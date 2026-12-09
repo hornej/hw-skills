@@ -9,6 +9,27 @@ Turn technically plausible candidates into an evidence-backed sourcing compariso
 Derive the purchase quantity, market, currency, and origin requirements from the
 current task.
 
+## Lifecycle checks before recommending parts
+
+- For samples, design-ins, and replacements, recommend only exact manufacturer
+  ordering codes verified as active production parts. Exclude obsolete,
+  discontinued, end-of-life (EOL), and last-time-buy parts. For a new design,
+  also exclude parts marked not recommended for new designs (NRND).
+- Check the full ordering code, including its suffix, against current manufacturer
+  lifecycle information and the proposed supplier's exact listing. Look for a
+  product discontinuation notice or a superseding code when the status is unclear.
+  Stock on a shelf, a quoted price, or a live product-family page alone cannot
+  establish production status.
+- Treat “Discontinued at DigiKey” or an equivalent distributor status as specific
+  to that sales channel. Drop that listing. Recommend the same code elsewhere
+  only with current manufacturer confirmation of active production and a current
+  sales channel for that code. If lifecycle evidence is missing or conflicting,
+  withhold the recommendation and identify what remains unverified.
+- Check whether the SKU is an engineering sample. For a production design,
+  source samples of the verified production SKU. Verify any proposed successor
+  independently for lifecycle, technical fit, and the user's sourcing requirements.
+  Cite the lifecycle source and check date alongside each recommendation.
+
 ## Select the route
 
 - For STM32 interface and package screening, default to ST's GitHub pin database
